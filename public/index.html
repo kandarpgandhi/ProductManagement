@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management</title>
+</head>
+
+<body>
+    <div>
+        <h1>Add product</h1>
+        <form id="product-form">
+            <div>
+                <label for="itemName">item Name:</label>
+                <input type="text" id="itemName" name="itemName" />
+            </div>
+            <div>
+                <label for="description">Description:</label>
+                <input type="text" id="description" name="description" />
+            </div>
+            <div>
+                <label for="price">Price:</label>
+                <input type="number" id="price" name="price" />
+            </div>
+
+            <div>
+                <label for="quantity">Quanitity:</label>
+                <input type="number" id="quantity" name="quantity" />
+            </div>
+
+            <div>
+                <button type="submit">Add Item</button>
+            </div>
+        </form>
+
+        <ul class="item-list">
+
+        </ul>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script>
+        const form = document.getElementById('product-form');
+        const itemList = document.querySelector('.item-list');
+
+        async function getProducts() {
+            try {
+                const res = await axios.get('/product');
+                const products = res.data;
+
+                itemList.innerHTML = '';
+
+                products.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                    <div>
+                        <strong>${item.itemName}</strong> - ${item.description} - ₹${item.price} - Qty: ${item.quantity}
+                        <button onclick="decreaseQuantity(${item.id}, ${item.quantity})">Add</button>
+                    </div>
+                `;
+                    itemList.appendChild(li);
+                });
+            } catch (err) {
+                console.log(err);
+            }
+        }
+
+        async function decreaseQuantity(id, quantity) {
+            if (quantity <= 0) return;
+            try {
+                await axios.put(`/product/${id}`);
+                getProducts();
+            } catch (err) {
+                console.log(err);
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const itemName = document.getElementById('itemName').value;
+            const description = document.getElementById('description').value;
+            const price = document.getElementById('price').value;
+            const quantity = document.getElementById('quantity').value;
+
+            try {
+                await axios.post(`/product`, {
+                    itemName,
+                    description,
+                    price,
+                    quantity
+                });
+
+                form.reset();
+                getProducts();
+            } catch (err) {
+                console.log(err);
+            }
+        });
+
+        getProducts();
+    </script>
+
+</body>
+
+</html>
